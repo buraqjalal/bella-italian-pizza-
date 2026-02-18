@@ -1,0 +1,309 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="ku">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bella Italayn- Pizza</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #e41e26;
+            --accent: #008c45;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --font-ku: 'Noto Sans Arabic', sans-serif;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f0f0f;
+            --card: #1a1a1a;
+            --text: #f0f0f0;
+            --shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+        body { background: var(--bg); color: var(--text); font-family: var(--font-ku); direction: rtl; transition: 0.4s ease; overflow-x: hidden; }
+
+        /* شاشة اختيار اللغة */
+        #lang-screen {
+            position: fixed; inset: 0; 
+            background: linear-gradient(to right, #008c45 33.33%, #ffffff 33.33%, #ffffff 66.66%, #e41e26 66.66%);
+            z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+
+        .lang-content { position: relative; z-index: 10001; text-align: center; }
+        .lang-logo { font-size: 2.8rem; font-weight: 900; color: #1a1a1a; margin-bottom: 40px; text-shadow: 0 0 15px rgba(255,255,255,0.8); }
+        
+        .lang-btn { 
+            width: 280px; padding: 18px; margin: 10px; border: 2.5px solid #1a1a1a;
+            background: rgba(255, 255, 255, 0.9); color: #1a1a1a; border-radius: 50px; 
+            font-weight: 900; cursor: pointer; transition: 0.3s; font-size: 1.3rem; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .lang-btn:hover { background: var(--primary); color: white; border-color: var(--primary); transform: scale(1.05); }
+
+        /* الهيدر */
+        header { 
+            padding: 15px 6%; display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; background: var(--card); z-index: 1000;
+            backdrop-filter: blur(15px); border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+        .header-left { display: flex; align-items: center; gap: 15px; }
+        .cart-header { background: var(--primary); color: white; padding: 10px 18px; border-radius: 12px; font-weight: 900; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .logo { font-weight: 900; font-size: 1.3rem; color: var(--primary); text-align: center; }
+        .logo span { color: var(--accent); }
+
+        /* السلايدر */
+        .slider-container { width: 100%; overflow: hidden; padding: 20px 0; }
+        .slider-track { display: flex; gap: 15px; width: max-content; animation: scroll 30s linear infinite; }
+        .slide { width: 300px; height: 200px; border-radius: 25px; overflow: hidden; box-shadow: var(--shadow); }
+        .slide img { width: 100%; height: 100%; object-fit: cover; }
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(50%); } }
+
+        /* التبويبات */
+        .tabs-container { display: flex; padding: 10px 5%; gap: 10px; overflow-x: auto; scrollbar-width: none; position: sticky; top: 70px; background: var(--bg); z-index: 900; }
+        .tab-btn { padding: 12px 25px; border: none; border-radius: 50px; cursor: pointer; background: var(--card); color: var(--text); font-weight: 700; transition: 0.3s; box-shadow: var(--shadow); white-space: nowrap; }
+        .tab-btn.active { background: var(--primary); color: white; }
+
+        /* كروت المنتجات */
+        .container { padding: 20px 5% 20px; max-width: 1200px; margin: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 15px; }
+        .card { background: var(--card); border-radius: 22px; padding: 12px; display: flex; align-items: center; gap: 15px; box-shadow: var(--shadow); }
+        .img-wrapper { width: 85px; height: 85px; flex-shrink: 0; }
+        .img-wrapper img { width: 100%; height: 100%; border-radius: 15px; object-fit: cover; }
+        .add-btn { background: var(--bg); color: var(--primary); border: 2px solid var(--primary); width: 40px; height: 40px; border-radius: 12px; cursor: pointer; transition: 0.2s; }
+
+        /* الكليشة في المساحة البيضاء بأسفل الصفحة */
+        .bottom-info-box {
+            background: var(--card);
+            margin: 30px 5% 120px;
+            padding: 25px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            line-height: 1.8;
+            font-size: 1rem;
+            color: var(--text);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* الفوتر الأحمر مع الحسابات */
+        .marquee-footer { 
+            position: fixed; bottom: 0; width: 100%; background: var(--primary); 
+            color: white; padding: 12px 0; z-index: 1500; 
+            display: flex; justify-content: center; align-items: center; gap: 40px;
+        }
+        .footer-social-link { color: white; font-size: 1.8rem; transition: 0.3s; }
+        .footer-social-link:hover { transform: scale(1.2); }
+
+        .hidden { display: none !important; }
+
+        /* السلة */
+        .cart-drawer { position: fixed; top: 0; left: -100%; width: 100%; max-width: 400px; height: 100%; background: var(--card); z-index: 2000; transition: 0.5s; display: flex; flex-direction: column; }
+        .cart-drawer.open { left: 0; }
+        .cart-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 1900; display: none; backdrop-filter: blur(4px); }
+        .cart-overlay.show { display: block; }
+    </style>
+</head>
+<body data-theme="light">
+
+    <div id="lang-screen">
+        <div class="lang-content">
+            <div class="lang-logo">Bella Italayn Pizza</div>
+            <button class="lang-btn" onclick="startApp('ku')">کوردی</button>
+            <button class="lang-btn" onclick="startApp('ar')">العربية</button>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <header>
+            <div class="header-left">
+                <div class="cart-header" onclick="toggleCart(true)">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span id="cart-count">0</span>
+                </div>
+                <div onclick="toggleTheme()" style="cursor:pointer; font-size: 1.5rem; margin-right: 10px;">🌓</div>
+            </div>
+            <div class="logo">Bella Italayn <span>Pizza</span></div>
+        </header>
+
+        <div class="slider-container">
+            <div class="slider-track">
+                <div class="slide"><img src="https://i.postimg.cc/0z4cCLvC/SAVE-20260215-215041.jpg"></div>
+                <div class="slide"><img src="https://i.postimg.cc/TyWQNC2C/SAVE-20260215-215041.jpg"></div>
+                <div class="slide"><img src="https://i.postimg.cc/xN9RCQG9/SAVE-20260215-215041.jpg"></div>
+                <div class="slide"><img src="https://i.postimg.cc/sG3cXzPy/SAVE-20260215-215041.jpg"></div>
+            </div>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab('weset', this)" data-key="tab_weset"></button>
+            <button class="tab-btn" onclick="switchTab('gewre', this)" data-key="tab_gewre"></button>
+            <button class="tab-btn" onclick="switchTab('sauce', this)" data-key="tab_s"></button>
+            <button class="tab-btn" onclick="switchTab('drinks', this)" data-key="tab_drinks"></button>
+        </div>
+
+        <div class="container">
+            <div id="menu-content" class="grid"></div>
+        </div>
+
+        <div class="bottom-info-box">
+            <strong>بيتزاكه مان به كواليتى ريستورانته |</strong><br>
+            ... پله نايابه كانه 🍕 🇮🇹<br>
+            پيتزاكه مان بوچى ئيتاليه ؟ 🤔<br>
+            ... چونكه 👇<br>
+            به كار (00 Caputo) ئاردى ده ره جه يه كى ئيتالى ئه هينين ، كه ئارديكى فول پروتينه.<br>
+            به ريگاى ئيتالى هه ويره كه مان ئاماده ئه كه ين.<br>
+            كه چه بى فريش به كار ئه هينين. 🍎<br>
+            روژانى پينج شه ممه و هه ينى په نيرى موزه ريلاى فريش به شيرى كوردى خومالى به كارهينين. 🥛🐐
+        </div>
+
+        <div class="marquee-footer">
+            <a href="tel:07719900989" class="footer-social-link"><i class="fas fa-phone"></i></a>
+            <a href="https://www.instagram.com/bella_italyan_pizza" target="_blank" class="footer-social-link"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.tiktok.com/@bella_italyan" target="_blank" class="footer-social-link"><i class="fab fa-tiktok"></i></a>
+        </div>
+    </div>
+
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCart(false)"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div style="padding: 25px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+            <h2 data-key="cart_h" style="font-weight: 900;"></h2>
+            <button onclick="toggleCart(false)" style="background:none; border:none; font-size: 2rem; cursor:pointer;">&times;</button>
+        </div>
+        <div id="cart-items-list" style="flex-grow: 1; padding: 20px; overflow-y: auto;"></div>
+        <div style="padding: 25px; border-top: 1px solid #eee;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:20px; font-weight:900;">
+                <span data-key="total"></span>
+                <span id="total-price">0</span>
+            </div>
+            <button onclick="sendWhatsApp()" style="background:#25d366; color:white; border:none; padding:18px; border-radius:15px; width:100%; font-weight:900;">WhatsApp <i class="fab fa-whatsapp"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const WHATSAPP = "9647719900989";
+        let lang = 'ku';
+        let cart = [];
+
+        const i18n = {
+            ku: { tab_weset: "وەسەت", tab_gewre: "گەورە", tab_s: "سۆسەکان", tab_drinks: "خواردنەوەکان", cart_h: "سەبەتەی داواکاری", total: "کۆیی گشتی", currency: "د.ع" },
+            ar: { tab_weset: "حجم وسط", tab_gewre: "حجم كبير", tab_s: "الصوصات", tab_drinks: "المشروبات", cart_h: "سلة الطلبات", total: "المجموع الكلي", currency: "د.ع" }
+        };
+
+        const pizzaData = [
+            { ku: "پیتزای مارگریتا", ar: "بيتزا مارغريتا", w: 6000, g: 7000, img: "https://i.postimg.cc/XBF5V00s/SAVE-20260215-215041.jpg" },
+            { ku: "پیتزای مارینارا", ar: "بيتزا مارينارا", w: 6000, g: 7000, img: "https://i.postimg.cc/vDWDHhV7/SAVE-20260215-215041.jpg" },
+            { ku: "پیتزای مشکل", ar: "بيتزا مشكل", w: 8000, g: 10000, img: "https://images.pexels.com/photos/1653877/pexels-photo-1653877.jpeg?auto=compress&cs=tinysrgb&w=300" },
+            { ku: "پیتزای مريشک", ar: "بيتزا دجاج", w: 7000, g: 8000, img: "https://images.pexels.com/photos/2619970/pexels-photo-2619970.jpeg?auto=compress&cs=tinysrgb&w=300" },
+            { ku: "پیتزای گۆشتی فریش", ar: "بيتزا لحم فريش", w: 8000, g: 10000, img: "https://i.postimg.cc/FktfCnJg/SAVE-20260215-215041.jpg" },
+            { ku: "پیتزای قیمەی فریش", ar: "بيتزا مفروم فريش", w: 8000, g: 9000, img: "https://images.pexels.com/photos/1049620/pexels-photo-1049620.jpeg?auto=compress&cs=tinysrgb&w=300" },
+            { ku: "پیتزای ماسی تونه", ar: "بيتزا تونة", w: 7000, g: 8000, img: "https://i.postimg.cc/nsbBPrb9/SAVE-20260215-215041.jpg" },
+            { ku: "پیتزای سەوزەوات", ar: "بيتزا خضروات", w: 6000, g: 7000, img: "https://i.postimg.cc/kV3KpG3V/SAVE-20260215-215041.jpg" },
+            { ku: "پیتزای پەپەڕۆنی", ar: "بيتزا ببروني", w: 7000, g: 8000, img: "https://i.postimg.cc/WDhhNPGm/SAVE-20260215-215041.jpg" }
+        ];
+
+        const sauceData = [
+            { ku: "سۆسي ئەلفریدۆ", ar: "صوص ألفريدو", p: 2000, img: "https://i.postimg.cc/67JnmqJy/SAVE-20260215-215041.jpg" },
+            { ku: "سۆسي چيدەر", ar: "صوص تشيدر", p: 4000, img: "https://images.pexels.com/photos/4109945/pexels-photo-4109945.jpeg?auto=compress&cs=tinysrgb&w=300" },
+            { ku: "سۆسي پیستۆ", ar: "صوص بيستو", p: 2000, img: "https://i.postimg.cc/cvTn1mPf/SAVE-20260215-215041.jpg" },
+            { ku: "مۆزەریلا فریش", ar: "موزاريلا فريش", p: 1500, img: "https://i.postimg.cc/McngmybB/SAVE-20260215-215041.jpg" }
+        ];
+
+        const drinksData = [
+            { ku: "ئاو", ar: "ماء", p: 250, img: "https://images.pexels.com/photos/416528/pexels-photo-416528.jpeg?auto=compress&cs=tinysrgb&w=300" },
+            { ku: "بيپسي", ar: "بيبسي", p: 500, img: "https://images.pexels.com/photos/1292294/pexels-photo-1292294.jpeg?auto=compress&cs=tinysrgb&w=300" },
+            { ku: "كۆكا كۆلا", ar: "كوكا كولا", p: 500, img: "https://i.postimg.cc/DWkLM0kS/SAVE-20260215-215041.jpg" },
+            { ku: "ماونتن ديۆ", ar: "ماونتن ديو", p: 500, img: "https://i.postimg.cc/DWkLM0kX/SAVE-20260215-215041.jpg" },
+            { ku: "فانتا", ar: "فانتا", p: 500, img: "https://i.postimg.cc/Bt8kx7gp/SAVE-20260215-215041.jpg" },
+            { ku: "ميرندا", ar: "ميرندا", p: 500, img: "https://i.postimg.cc/FYxB9MrN/SAVE-20260215-215041.jpg" },
+            { ku: "ماستاو", ar: "لبن", p: 500, img: "https://i.postimg.cc/bGckBrcd/SAVE-20260215-215041.jpg" }
+        ];
+
+        function startApp(l) {
+            lang = l;
+            document.getElementById('lang-screen').style.display = 'none';
+            document.getElementById('app').classList.remove('hidden');
+            updateText(); render('weset');
+        }
+
+        function updateText() {
+            document.querySelectorAll('[data-key]').forEach(el => {
+                el.innerText = i18n[lang][el.getAttribute('data-key')];
+            });
+        }
+
+        function switchTab(cat, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active'); render(cat);
+        }
+
+        function render(cat) {
+            const container = document.getElementById('menu-content');
+            container.innerHTML = '';
+            let data = (cat === 'sauce') ? sauceData : (cat === 'drinks') ? drinksData : pizzaData;
+
+            data.forEach(item => {
+                const price = (cat === 'weset') ? item.w : (cat === 'gewre') ? item.g : item.p;
+                container.innerHTML += `<div class="card">
+                    <div class="img-wrapper"><img src="${item.img}"></div>
+                    <div style="flex-grow:1;">
+                        <h4>${item[lang]}</h4>
+                        <span style="color:var(--primary); font-weight:900;">${price.toLocaleString()} ${i18n[lang].currency}</span>
+                    </div>
+                    <button class="add-btn" onclick="addToCart('${item[lang]}', ${price})"><i class="fas fa-plus"></i></button>
+                </div>`;
+            });
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartCount();
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartCount();
+            updateCartUI();
+        }
+
+        function updateCartCount() {
+            document.getElementById('cart-count').innerText = cart.length;
+        }
+
+        function toggleCart(show) {
+            document.getElementById('cart-drawer').classList.toggle('open', show);
+            document.getElementById('cart-overlay').classList.toggle('show', show);
+            if(show) updateCartUI();
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-items-list');
+            list.innerHTML = ''; let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                list.innerHTML += `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; border-bottom:1px solid #eee; padding-bottom:10px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <i class="fas fa-trash-alt remove-item" onclick="removeFromCart(${index})"></i>
+                        <span>${item.name}</span>
+                    </div>
+                    <b>${item.price.toLocaleString()}</b>
+                </div>`;
+            });
+            document.getElementById('total-price').innerText = total.toLocaleString() + " " + i18n[lang].currency;
+        }
+
+        function toggleTheme() { document.body.setAttribute('data-theme', document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light'); }
+        
+        function sendWhatsApp() {
+            if(cart.length === 0) return;
+            let msg = `*داواکاری نوێ بۆ Bella Italayn- Pizza*\n\n`;
+            cart.forEach(item => msg += `• ${item.name} (${item.price.toLocaleString()})\n`);
+            msg += `\n*کۆیی گشتی: ${document.getElementById('total-price').innerText}*`;
+            window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
